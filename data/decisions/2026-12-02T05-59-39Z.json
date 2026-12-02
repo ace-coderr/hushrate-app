@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "kind": "power_decision",
+  "id": "2026-12-02T05-59-39Z",
+  "created_at": "2026-12-02T05:59:39.434Z",
+  "case": "failure-stale-power-price",
+  "disclaimer": "Testnet. Manually triggered; the agent is paused. A recommendation only: no real energy was dispatched and nothing was curtailed or started.",
+  "decision": {
+    "action": "HOLD",
+    "reason": "power price is stale: interval 2026-12-01T23:15:00Z ended 389.66 minutes ago, limit 60"
+  },
+  "site": {
+    "efficiency_j_per_th": 25,
+    "efficiency_label": "assumed default 25 J/TH; a placeholder, not a real site",
+    "note": "Not a real site. Efficiency is an input; change it and the breakeven changes."
+  },
+  "interval": {
+    "settlement_point": "HB_WEST",
+    "start_utc": "2026-12-01T23:15:00Z",
+    "end_utc": "2026-12-01T23:30:00Z",
+    "market": "real-time (15-minute settlement point price)",
+    "ercot_operating_day": "2026-12-01",
+    "ercot_interval_ending": "1730",
+    "page_zone_used": "America/Chicago",
+    "mode": "live (freshness check applied)",
+    "age_minutes": 389.7,
+    "max_age_minutes": 60,
+    "stale": true
+  },
+  "inputs": {
+    "hashprice_sats_per_ph_day": null,
+    "hashprice_source": null,
+    "hashprice_label": null,
+    "btc_usd": null,
+    "btc_source": null,
+    "hashprice_usd_per_ph_day": null,
+    "tape_interval": null,
+    "formula": "breakeven $/MWh = hashprice ($/PH/day) / (0.024 x efficiency J/TH)"
+  },
+  "power": {
+    "source": null,
+    "intent": "GRID_POWER_PRICE_GENERAL",
+    "price_paid_usd_per_mwh": null,
+    "used_usd_per_mwh": null,
+    "used_source": null
+  },
+  "reference": {
+    "source": "ERCOT public page, transcribed from a phone screenshot at 06:37 Lagos on 2 Dec",
+    "page_last_updated": "Dec 01, 2026 23:32",
+    "captured_at": "2026-12-02T05:37:00Z",
+    "value_usd_per_mwh": 41.74,
+    "operating_day": "2026-12-01",
+    "interval_ending": "1730",
+    "comparator": "exact match at the page's two-decimal precision",
+    "tolerance_usd_per_mwh": 0.005,
+    "deviation_abs_usd_per_mwh": null,
+    "deviation_rel": null,
+    "verdict": "not_checked"
+  },
+  "breakeven_usd_per_mwh": null,
+  "headroom_usd_per_mwh": null,
+  "receipts": [],
+  "cost": {
+    "spent_this_run_usd": 0,
+    "decision_cost_usd": 0,
+    "note": "decision_cost counts every receipt the decision rests on; spent_this_run counts only what this run paid for, the rest was bought earlier and reused"
+  },
+  "latency_ms": {
+    "total": 58,
+    "power_leg": null
+  },
+  "payment": {
+    "network": "eip155:11155111",
+    "escrow_token": "0xcc194e1a843B658526D0D5C431f670028582Ae17",
+    "escrow_diamond_pinned": "0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b",
+    "rail": null
+  },
+  "guards": {
+    "max_amount_per_payment_units": 30000,
+    "max_paid_calls_per_run": 3,
+    "wallet": "0x3F857679462C80CC4Ffe99635aA3bd6e44FC913e"
+  },
+  "notes": []
+}

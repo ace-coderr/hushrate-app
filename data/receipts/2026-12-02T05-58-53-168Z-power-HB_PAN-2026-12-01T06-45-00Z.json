@@ -1,0 +1,77 @@
+{
+  "label": "power-HB_PAN-2026-12-01T06-45-00Z",
+  "miner_id_requested": "6022",
+  "intent": "GRID_POWER_PRICE_GENERAL",
+  "params": {
+    "node_or_zone": "HB_PAN",
+    "interval_start": "2026-12-01T06:45:00Z"
+  },
+  "query": null,
+  "idempotency_key": "[\"6022\",\"GRID_POWER_PRICE_GENERAL\",{\"node_or_zone\":\"HB_PAN\",\"interval_start\":\"2026-12-01T06:45:00Z\"}]",
+  "paid": true,
+  "http_status": 200,
+  "rail": "escrow",
+  "payment": {
+    "rail": "escrow",
+    "asset": "0xcc194e1a843B658526D0D5C431f670028582Ae17",
+    "network": "eip155:11155111",
+    "pay_to": "0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b"
+  },
+  "escrow_request": {
+    "from": "0x3f857679462c80cc4ffe99635aa3bd6e44fc913e",
+    "to": "0x72a70e949362670bf8bcead24efc5b8f950aa08b",
+    "value": "10000",
+    "validAfter": "1796191125",
+    "validBefore": "1796191215",
+    "nonce": "ff7e4afd-8482-4d30-8436-8e4109db346d"
+  },
+  "escrow_available_before_uusdc": "5090000",
+  "escrow_receipt": {
+    "receipt_hash": "0xe00a99c531566d4441fcbd669ba54af9d7b57ae266be320d9e7e379d809e770c",
+    "rail": "escrow",
+    "payer": "0x3f857679462c80cc4ffe99635aa3bd6e44fc913e",
+    "miner": "6022",
+    "intent": "GRID_POWER_PRICE_GENERAL",
+    "amount_uusdc": "10000",
+    "epoch_id": 99,
+    "settlement": "epoch",
+    "chain": "telegraph",
+    "timestamp": 1796191134
+  },
+  "escrow_receipt_matches": true,
+  "payment_response": null,
+  "telegraph_receipt": null,
+  "response": {
+    "miner_id": "6022",
+    "miner_name": "Pecos ERCOT Power Prices",
+    "endpoint": "/price",
+    "result": {
+      "lmp_usd_per_mwh": -0.05,
+      "node_or_zone": "HB_PAN",
+      "market": "real-time",
+      "interval_start": "2026-12-01T06:45:00.000Z",
+      "currency": "USD"
+    },
+    "result_shape": "intent",
+    "format_version": 3,
+    "field_status": {
+      "lmp_usd_per_mwh": "ok",
+      "node_or_zone": "ok",
+      "market": "ok",
+      "interval_start": "ok",
+      "currency": "ok"
+    },
+    "input": {
+      "node_or_zone": "HB_PAN",
+      "interval_start": "2026-12-01T06:45:00Z"
+    },
+    "input_schema_version": 3,
+    "cost_usd": 0.01,
+    "duration_ms": 307,
+    "timestamp": "2026-12-02T05:58:51.994214279Z",
+    "reasoning": "Intent: miner pecos-ercot given by the caller\nMiner: The user is asking for the power price in ERCOT, which matches the GRID_POWER_PRICE_GENERAL intent. The Pecos ERCOT Power Prices miner has an endpoint '/price' that serves this intent. The provided parameters 'node_or_zone' and 'interval_start' are directly mapped to the required fields of this endpoint.",
+    "intent": "GRID_POWER_PRICE_GENERAL",
+    "intent_version": 2,
+    "signal_hash": "0xccab02f96fbce1da1ef70bb45009fa669cba651280fb65de50adfd54bab2b572"
+  }
+}
