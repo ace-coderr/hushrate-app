@@ -4,7 +4,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import type { MarketTape } from "@hushrate/core";
-import { decideFromTape, receiptsView, summarizeMarket } from "./tools.js";
+import { decideFromTape, receiptsView, summarizeMarket, pickPowerTrace, powerDecisionView, type PowerIndexRow, type PowerTraceLike } from "./tools.js";
 
 const BASE = (process.env.HUSHRATE_DATA_URL ?? "https://ace-coderr.github.io/hushrate-app/data").replace(/\/$/, "");
 
@@ -48,6 +48,25 @@ server.registerTool(
     inputSchema: { limit: z.number().int().positive().max(200).optional().describe("How many rows to return (default 20)") },
   },
   async ({ limit }) => { try { return text(receiptsView(await get<{ at: string }[]>("ledger.json"), limit ?? 20)); } catch (e) { return fail(e); } },
+);
+
+server.registerTool(
+  "hushrate_power_decision",
+  {
+    description: "The power leg: a recorded RUN / CURTAIL / HOLD decision for a bitcoin mining fleet from ERCOT real-time power prices, with its three receipts (hashprice, BTC price, power price), their billing-proof URLs, the ERCOT reference check, the breakeven and the cost. Testnet; manually triggered; no real energy was dispatched. Read-only: this server holds no key and pays nothing, so the 3-cents-per-payment and 3-calls-per-run caps apply to the run that recorded the decision. Pass efficiency_j_per_th to re-run the breakeven for another fleet on the recorded prices.",
+    inputSchema: {
+      id: z.string().optional().describe("A decision id from the published index (default: the newest ordinary run)"),
+      efficiency_j_per_th: z.number().positive().optional().describe("Fleet efficiency in J/TH for a recomputed breakeven (default: the recorded run's assumed 25 J/TH, a placeholder)"),
+    },
+  },
+  async ({ id, efficiency_j_per_th }) => {
+    try {
+      const rows = await get<PowerIndexRow[]>("decisions/index.json");
+      const pick = pickPowerTrace(rows, id);
+      if (!pick) throw new Error(id ? `no decision with id ${id}` : "no decisions published yet");
+      return text(powerDecisionView(await get<PowerTraceLike>(`decisions/${pick.file}`), efficiency_j_per_th));
+    } catch (e) { return fail(e); }
+  },
 );
 
 await server.connect(new StdioServerTransport());

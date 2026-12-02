@@ -53,3 +53,47 @@ test("market summary labels the BTC price source, and old tapes without btc read
   const withBtc = summarizeMarket({ ...tape, btc: { value_usd: 100000, source: "telegraph", label: "x", public_usd: 99900, telegraph: { receipt_hash: "0xr", tx_hash: "0xt" } } } as unknown as MarketTape);
   assert.deepEqual([withBtc.btc.source, withBtc.btc.telegraph_receipt_hash, withBtc.btc.telegraph_tx_hash], ["telegraph", "0xr", "0xt"]);
 });
+
+// ---- power leg tool --------------------------------------------------------------------------------------------------------
+import { pickPowerTrace, powerDecisionView, type PowerTraceLike } from "./tools.js";
+
+const trace = {
+  id: "t1", created_at: "2026-12-02T05:55:55Z", case: "run-1-live", disclaimer: "Testnet. No real energy was dispatched.",
+  decision: { action: "RUN", reason: "x" }, site: { efficiency_j_per_th: 25, efficiency_label: "assumed" },
+  interval: {}, inputs: { hashprice_usd_per_ph_day: 45 }, power: { used_usd_per_mwh: 60, used_source: "telegraph" }, reference: {},
+  breakeven_usd_per_mwh: 75, // 45 / (0.024 x 25)
+  receipts: [{ role: "hashprice", receipt_hash: "0xa", epoch_id: 1, billing_proof_url: "https://n/v1/blocks/1/deliveries/0xa", reused: false }, { role: "power", receipt_hash: "0xc", epoch_id: 1, billing_proof_url: "https://n/v1/blocks/1/deliveries/0xc", reused: true }],
+  cost: { decision_cost_usd: 0.03 }, guards: { max_amount_per_payment_units: 30000, max_paid_calls_per_run: 3 },
+} as unknown as PowerTraceLike;
+
+test("power decision view returns receipts with billing proofs and the caps", () => {
+  const v = powerDecisionView(trace);
+  assert.equal(v.decision, "RUN");
+  assert.equal(v.receipts.length, 2);
+  assert.equal(v.receipts[1]!.billing_proof_url, "https://n/v1/blocks/1/deliveries/0xc");
+  assert.equal(v.receipts[1]!.bought_by_this_run, false);
+  assert.deepEqual([v.caps.max_amount_per_payment_usd, v.caps.max_paid_calls_per_run], [0.03, 3]);
+  assert.match(v.note, /No real energy/);
+});
+
+test("power decision view recomputes the breakeven for another fleet on the recorded prices", () => {
+  // 45 / (0.024 x 40) = 46.875 < 60: CURTAIL. 45 / (0.024 x 10) = 187.5 > 60: RUN.
+  const slow = powerDecisionView(trace, 40);
+  assert.equal(slow.decision, "CURTAIL");
+  assert.ok(Math.abs(slow.breakeven_usd_per_mwh! - 46.875) < 1e-9);
+  assert.equal(slow.recomputed_for_efficiency, 40);
+  assert.equal(powerDecisionView(trace, 10).decision, "RUN");
+});
+
+test("a recorded HOLD stays HOLD when another efficiency is asked for", () => {
+  const held = { ...trace, decision: { action: "HOLD", reason: "stale" }, power: { used_usd_per_mwh: null, used_source: null } } as unknown as PowerTraceLike;
+  assert.equal(powerDecisionView(held, 10).decision, "HOLD");
+});
+
+test("the newest ordinary run is picked by default, or the one asked for", () => {
+  const rows = [{ id: "a", file: "a.json", case: "run-1-live" }, { id: "b", file: "b.json", case: "run-2-replay" }, { id: "c", file: "c.json", case: "failure-stale-power-price" }];
+  assert.equal(pickPowerTrace(rows)?.id, "b");
+  assert.equal(pickPowerTrace(rows, "c")?.id, "c");
+  assert.equal(pickPowerTrace(rows, "zzz"), null);
+  assert.equal(pickPowerTrace([]), null);
+});

@@ -5,16 +5,28 @@
     "TH_ZP26_GEN-APND"
   ],
   "telegraph": {
-    "hashprice_miner": "71083",
+    "hashprice_miner": "4859",
     "power_miner": null,
     "power_nodes_max": 2,
-    "btc_miner": "7320",
-    "hashprice_fallback_miner": "1900999013"
+    "btc_miner": "5406",
+    "hashprice_fallback_miner": "4992",
+    "_note": "On 2026-12-02 the node began refusing the old catalogue (YAML) miner ids and named the on-chain registration id of the same miner by slug: zk-hashprice 71083->4859, finwire-crypto-price 7320->5406, metricwire-mining-hashprice-verify 1900999013->4992. Same miners, new ids. Receipts recorded before then carry the old ids."
   },
   "tolerance": {
     "hashprice_rel": 0.01,
     "power_abs_usd": 1,
     "power_rel": 0.03,
     "btc_rel": 0.005
+  },
+  "power_leg": {
+    "_note": "Power leg (ERCOT). The miner id is the on-chain registration id the node itself names for slug pecos-ercot (the old catalogue id 7310042 is refused). Efficiency is an ASSUMED default, not a real site.",
+    "miner": "6022",
+    "miner_slug": "pecos-ercot",
+    "intent": "GRID_POWER_PRICE_GENERAL",
+    "default_zone": "HB_WEST",
+    "max_age_minutes": 60,
+    "rounding_tolerance_usd_per_mwh": 0.005,
+    "default_efficiency_j_per_th": 25,
+    "reference_file": "data/evidence/ercot-reference-2026-12-01.json"
   }
 }

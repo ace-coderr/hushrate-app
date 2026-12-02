@@ -7,6 +7,7 @@
     "probe": "tsx src/probe.ts",
     "wallet": "tsx src/wallet.ts",
     "agent": "tsx src/agent.ts",
+    "power": "tsx src/power.ts",
     "retest": "tsx src/retest.ts",
     "mint": "tsx src/mint.ts",
     "typecheck": "tsc --noEmit",
