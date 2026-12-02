@@ -1,0 +1,47 @@
+{
+  "tool": "crosscheck_buy",
+  "arguments": {
+    "intent": "CRYPTO_PRICE_USD",
+    "reference": {
+      "type": "builtin",
+      "id": "btc_usd_mempool"
+    },
+    "tolerance": {
+      "pct": 0.005
+    },
+    "maxUsd": 0.02,
+    "dryRun": true
+  },
+  "output": {
+    "answer": null,
+    "referenceValue": null,
+    "referenceSource": null,
+    "deviation": null,
+    "verdict": "held",
+    "usedValue": null,
+    "receiptHash": null,
+    "epoch": null,
+    "billingProofUrl": null,
+    "costUsd": 0,
+    "latencyMs": 3663,
+    "chain": "eip155:11155111",
+    "escrowContract": "0x72a70e949362670bf8bcead24efc5b8f950aa08b",
+    "reason": "dry run: the node would charge 0.01 USDC on eip155:11155111 to 0x72a70e949362670bf8bcead24efc5b8f950aa08b. Nothing was signed, paid or compared.",
+    "dryRun": true,
+    "cached": false,
+    "minerId": "5406",
+    "intent": "CRYPTO_PRICE_USD",
+    "quote": {
+      "priceUsd": 0.01,
+      "priceUuUsdc": "10000",
+      "payTo": "0x72a70e949362670bf8bcead24efc5b8f950aa08b"
+    },
+    "referenceAsOf": null,
+    "toleranceUsed": {
+      "pct": 0.005
+    },
+    "notes": [
+      "miner 5406 resolved from the live list by slug finwire-crypto-price"
+    ]
+  }
+}

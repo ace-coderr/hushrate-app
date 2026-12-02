@@ -1,0 +1,50 @@
+{
+  "tool": "crosscheck_buy",
+  "arguments": {
+    "intent": "CRYPTO_PRICE_USD",
+    "reference": {
+      "type": "builtin",
+      "id": "btc_usd_mempool"
+    },
+    "tolerance": {
+      "pct": 0.005
+    },
+    "maxUsd": 0.02,
+    "dryRun": false
+  },
+  "output": {
+    "answer": 59807,
+    "referenceValue": 59805,
+    "referenceSource": "mempool.space /api/v1/prices USD",
+    "deviation": {
+      "abs": 2,
+      "rel": 0.00003344201989800184
+    },
+    "verdict": "accepted",
+    "usedValue": 59807,
+    "receiptHash": "0xe23059965dcffa907979553eecb6029cf601f9bf6d1b777d206e0366aa638cbc",
+    "epoch": 99,
+    "billingProofUrl": "https://devnode.telegraphprotocol.com/v1/blocks/99/deliveries/0xe23059965dcffa907979553eecb6029cf601f9bf6d1b777d206e0366aa638cbc",
+    "costUsd": 0.01,
+    "latencyMs": 7213,
+    "chain": "eip155:11155111",
+    "escrowContract": "0x72a70e949362670bf8bcead24efc5b8f950aa08b",
+    "reason": "answer 59807 is within 0.5% of 59805 (mempool.space /api/v1/prices USD)",
+    "dryRun": false,
+    "cached": false,
+    "minerId": "5406",
+    "intent": "CRYPTO_PRICE_USD",
+    "quote": {
+      "priceUsd": 0.01,
+      "priceUuUsdc": "10000",
+      "payTo": "0x72a70e949362670bf8bcead24efc5b8f950aa08b"
+    },
+    "referenceAsOf": "2026-12-02T06:47:07.555Z",
+    "toleranceUsed": {
+      "pct": 0.005
+    },
+    "notes": [
+      "miner 5406 resolved from the live list by slug finwire-crypto-price"
+    ]
+  }
+}
