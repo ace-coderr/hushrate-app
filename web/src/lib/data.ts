@@ -7,7 +7,9 @@ export interface Status {
   state: "ok" | "degraded" | "paused" | "error";
   degraded?: string[];
   /** Set on this read-only snapshot: no automation runs the agent. */
-  agent_paused?: { message: string; last_run: string; automation: string } | null;
+  agent_paused?: { message: string; last_run: string; automation: string; manual_runs?: { note: string; count: number; last_at: string } } | null;
+  /** Power leg facts, written by hand-run decisions (docs/power-leg.md). */
+  power_leg?: { network: string; mode: string; cost_per_decision_usd: { all_three_bought: number; shared_receipts_reused: number }; latency_p50_ms: { decision_command: number; power_call_node: number }; limits: string; dispatched: string; runs: number };
   updated_at: string;
   last_success_at?: string | null;
   reason?: string;
@@ -106,3 +108,33 @@ export interface DryRun {
   planned_cost_per_run_uusdc: string | null;
 }
 export const useDryRun = () => useJson<DryRun>("data/mainnet-dryrun.json");
+
+// ---- power leg (data/decisions) ----------------------------------------------------------------------------------------
+export interface PowerReceipt {
+  role: "hashprice" | "btc" | "power"; intent: string; miner_id: string | null; miner_name: string | null;
+  receipt_hash: string | null; epoch_id: number | null; signal_hash: string | null; price_paid_usd: number | null;
+  receipt_file: string | null; billing_proof_url: string | null; reused: boolean; accepted: boolean | null;
+}
+export interface PowerIndexRow {
+  id: string; file: string; created_at: string; case: string | null; settlement_point: string; interval_start: string;
+  action: "RUN" | "CURTAIL" | "HOLD"; reason: string; power_used_usd_per_mwh: number | null; breakeven_usd_per_mwh: number | null; verdict: string;
+  spent_this_run_usd: number; decision_cost_usd: number; latency_ms_total: number;
+}
+export interface PowerTrace {
+  id: string; created_at: string; case: string | null; disclaimer: string;
+  decision: { action: "RUN" | "CURTAIL" | "HOLD"; reason: string };
+  site: { efficiency_j_per_th: number; efficiency_label: string; note: string };
+  interval: { settlement_point: string; start_utc: string; end_utc: string; market: string; ercot_operating_day: string | null; ercot_interval_ending: string | null; page_zone_used: string; mode: string; age_minutes: number | null; max_age_minutes: number; stale: boolean };
+  inputs: { hashprice_sats_per_ph_day: number | null; hashprice_source: string | null; btc_usd: number | null; btc_source: string | null; hashprice_usd_per_ph_day: number | null; tape_interval: string | null; formula: string };
+  power: { source: string | null; intent: string; price_paid_usd_per_mwh: number | null; used_usd_per_mwh: number | null; used_source: "telegraph" | "ercot_reference" | null };
+  reference: { source: string; page_last_updated: string; captured_at: string; value_usd_per_mwh: number | null; operating_day: string | null; interval_ending: string | null; comparator: string; tolerance_usd_per_mwh: number; deviation_abs_usd_per_mwh: number | null; deviation_rel: number | null; verdict: string };
+  breakeven_usd_per_mwh: number | null; headroom_usd_per_mwh: number | null;
+  receipts: PowerReceipt[];
+  cost: { spent_this_run_usd: number; decision_cost_usd: number; note: string };
+  latency_ms: { total: number; power_leg: number | null };
+  payment: { network: string; escrow_token: string | null; escrow_diamond_pinned: string | null; rail: string | null; pay_to_from_402?: string; price_uusdc_from_402?: string };
+  guards: Record<string, unknown>;
+  notes: string[];
+}
+export const usePowerIndex = () => useJson<PowerIndexRow[]>("data/decisions/index.json");
+export const usePowerTrace = (file: string | null) => useJson<PowerTrace>(file ? `data/decisions/${file}` : "data/decisions/none.json");

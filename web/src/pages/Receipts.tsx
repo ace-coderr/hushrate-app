@@ -9,7 +9,7 @@ import { useStore } from "../lib/store";
 import { BillingCell } from "../components/BillingCell";
 
 const PURPOSE: Record<string, string> = { MINING_HASHPRICE_VERIFY_GENERAL: "hashprice", CRYPTO_PRICE_USD: "BTC/USD price", GRID_POWER_PRICE_GENERAL: "power price" };
-const purpose = (r: { intent: string; label: string }) => `${PURPOSE[r.intent] ?? r.intent}${/^(probe|retest|Sd|A-|B-|agent-)/.test(r.label) ? " · research probe" : ""}`;
+const purpose = (r: { intent: string; label: string }) => `${PURPOSE[r.intent] ?? r.intent}${/^powerprobe-/.test(r.label) ? " · time-zone probe" : /^(probe|retest|Sd|A-|B-|agent-)/.test(r.label) ? " · research probe" : ""}`;
 
 /** A link like #/receipts?hash=0x… highlights the row with that receipt hash. */
 const hashFromUrl = () => new URLSearchParams(window.location.hash.split("?")[1] ?? "").get("hash")?.toLowerCase() ?? null;
@@ -42,7 +42,7 @@ export function Receipts() {
   return (
     <>
       <PageHead kicker="Receipts" title="Every paid request, on the record.">
-        Each row is a request that was paid in test USDC on Ethereum Sepolia: the hashprice and BTC price purchases the agent made while it was running, plus the research probes used to pick miners. Since 2026-11-18 purchases are paid from escrow: one on-chain deposit funds many calls, so an escrow call has a receipt hash and a billing record, not its own transaction. Older rows were settled per call and have a transaction. Failed requests are credited back to escrow, so they show as paid but billed $0.
+        Each row is a request that was paid in test USDC on Ethereum Sepolia: the hashprice and BTC price purchases the agent made while it was running, the ERCOT power prices bought by the hand-started power-leg runs (three receipts per decision, shown on the Desk), and the research probes used to pick miners and to find the ERCOT page's time zone. Since 2026-11-18 purchases are paid from escrow: one on-chain deposit funds many calls, so an escrow call has a receipt hash and a billing record, not its own transaction. Older rows were settled per call and have a transaction. Failed requests are credited back to escrow, so they show as paid but billed $0.
       </PageHead>
 
       <section className="stats">

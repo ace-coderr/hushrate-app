@@ -252,3 +252,16 @@ tr.hl td { background: color-mix(in srgb, var(--amber) 22%, transparent); }
 blockquote { margin: 8px 0; padding: 0 0 0 14px; border-left: 3px solid var(--line); overflow-wrap: anywhere; }
 
 p code, li code, td code, dd code { overflow-wrap: anywhere; }
+
+/* power leg */
+.power { display: grid; gap: 14px; margin-top: 8px; }
+.power h3 { margin: 18px 0 4px; }
+.power-card { overflow: hidden; animation: power-in .45s cubic-bezier(.2,.8,.2,1); }
+.power-why { margin: 14px 0 0; }
+.power-stats { margin: 18px 0 0; }
+.power-stats .stat b { font-size: 1.6rem; }
+.field.eff { margin-top: 18px; max-width: 280px; }
+.field.eff input { font: inherit; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card2); color: var(--ink); }
+.field.eff input:focus-visible { outline: 2px solid var(--amber); outline-offset: 1px; }
+@keyframes power-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .power-card { animation: none; } }

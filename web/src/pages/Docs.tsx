@@ -20,6 +20,7 @@ export function Docs() {
       <nav className="toc" aria-label="On this page">
         <button type="button" onClick={() => { document.getElementById("commercial")?.scrollIntoView(); }}>Commercial case</button>
         <button type="button" onClick={() => { document.getElementById("acceptance")?.scrollIntoView(); }}>Data acceptance</button>
+        <button type="button" onClick={() => { document.getElementById("power")?.scrollIntoView(); }}>Power leg</button>
         <button type="button" onClick={() => { document.getElementById("read")?.scrollIntoView(); }}>Read the desk</button>
         <button type="button" onClick={() => { document.getElementById("site")?.scrollIntoView(); }}>Add your site</button>
         <button type="button" onClick={() => { document.getElementById("verify")?.scrollIntoView(); }}>Verify a receipt</button>
@@ -45,7 +46,8 @@ export function Docs() {
           <li>Computes decisions in your browser from your own site inputs, with a what-if calculator, a 24-hour dispatch tape and a ledger of every paid request.</li>
           <li>Lets you re-verify a tape yourself: recompute the hashprice of the bought block, re-apply the BTC rule, check the payment transaction on Sepolia.</li>
           <li>Exposes the same data and decision math to AI agents through an MCP server.</li>
-          <li><b>Paused now.</b> Automation is off while GitHub reviews the original repository, so nothing is being recorded or bought; this site is the snapshot. When it ran, a wallet that could not pay, or terms Hushrate does not allow, meant labelled public values instead (a "Paid data paused" banner after two such hours).</li>
+          <li><b>Power leg (ERCOT).</b> A third paid call, started by hand: the real-time power price at an ERCOT settlement point, checked against ERCOT's own published price, giving a RUN, CURTAIL or HOLD with three receipts behind it (see the Power leg section). Testnet; no real energy was dispatched.</li>
+          <li><b>Paused now.</b> Automation is off while GitHub reviews the original repository, so nothing runs on a schedule; the hourly tapes are the snapshot, and the only purchases since are the hand-started power-leg runs of 2 Dec 2026. When it ran, a wallet that could not pay, or terms Hushrate does not allow, meant labelled public values instead (a "Paid data paused" banner after two such hours).</li>
         </ul>
         <p>It runs on Ethereum Sepolia with test USDC only. It does not switch hardware, and it has no customers or measured savings to report.</p>
 
@@ -119,6 +121,18 @@ export function Docs() {
         </ul>
         <p>The full table, the hypotheses tested (different window, different fee definition, lag, fee spikes) and the evidence are in <code>docs/hashprice-drift.md</code> in the repository.</p>
 
+        <h2 id="power">Power leg (ERCOT)</h2>
+        <p>A third paid call joins the hashprice and the BTC price: the real-time power price at an ERCOT settlement point, bought from Telegraph (<code>GRID_POWER_PRICE_GENERAL</code>, miner 6022, $0.01) over the same escrow rail, wallet and signing. It is <b>testnet only</b> and <b>started by hand</b>; the agent stays paused. <b>No real energy was dispatched</b>: a decision is a recommendation.</p>
+        <ul>
+          <li><b>Breakeven.</b> Hashprice in dollars per PH/s per day, divided by 0.024 times the fleet efficiency in J/TH, gives the power price in $/MWh at which a fleet earns exactly its electricity cost. RUN below it, CURTAIL above it. The efficiency is an input: the default 25 J/TH is an assumed placeholder, not a real site.</li>
+          <li><b>HOLD.</b> When the power price is stale (more than 60 minutes since its interval ended), missing or rejected, when hashprice or BTC price is missing, or when a spending cap refused the purchase. A negative price is used exactly as ERCOT published it.</li>
+          <li><b>The check.</b> The bought price is compared with ERCOT's published real-time price for the same point and interval, exact at two decimals (tolerance 0.005 $/MWh). A mismatch is rejected and ERCOT's value is used. ERCOT's page is on Central time; that was established with two paid probes, not assumed.</li>
+          <li><b>Three receipts per decision</b> (hashprice, BTC price, power price), each with Telegraph's billing-proof link, shown on the <a href="#/desk">Desk</a> and the <a href="#/receipts">Receipts</a> page. Billing proofs answer 404 until the escrow epoch is recorded, about an hour on the testnet.</li>
+          <li><b>Cost and limits.</b> $0.03 per decision when all three are bought, $0.01 for another interval in the same UTC hour. At most 3 cents per payment and 3 paid calls per run; hashprice and BTC are bought once per UTC hour and a power price once per interval; only the configured wallet and the pinned contract are paid.</li>
+          <li><b>Runs on 2 Dec 2026.</b> Three RUN decisions, each equal to ERCOT's value, and four failure cases run for real: a negative price, a stale price, a mismatch against ERCOT (this one reproduces a time-zone mistake of mine on purpose, so it is not a provider fault) and a budget-cap breach. Full results, limits and the evidence are in <code>docs/power-leg.md</code>.</li>
+          <li><b>MCP.</b> The tool <code>hushrate_power_decision</code> returns a recorded decision with its receipts and billing-proof URLs. The MCP server holds no key and pays nothing.</li>
+        </ul>
+
         <h2 id="read">How to read the desk</h2>
         <ul>
           <li><b>Stat trio.</b> Hashprice (what one PH/s earns per day), the BTC price used to turn sats into dollars, and the Bitcoin block the tape was recorded at.</li>
@@ -176,7 +190,8 @@ npm run build -w packages/mcp`}</code></pre>
           <li><b>Sample fleet.</b> The default sites are demo assumptions. Decisions are only as good as the load, efficiency and adder you enter.</li>
           <li><b>Day-ahead versus real-time.</b> Real-time prices swing from interval to interval. Hushrate uses the latest published five-minute price and labels it; it is not a forecast.</li>
           <li><b>Hashprice is one block.</b> The value used is the hashprice of the latest block, so it includes that block's fees and can sit a percent or two away from the 144-block mean the tape keeps for context. After a difficulty adjustment it follows the new difficulty immediately, which an average would not.</li>
-          <li><b>Telegraph power price is not used.</b> It was tested and did not match CAISO, so CAISO OASIS supplies power prices. The probe report in the repository has the numbers.</li>
+          <li><b>Telegraph power price and CAISO.</b> For CAISO it was tested and did not match, so the hourly tape's CAISO prices come from CAISO OASIS (the probe report has the numbers). The ERCOT power leg is different: it buys Telegraph's price and checks it against ERCOT's own page.</li>
+          <li><b>The ERCOT reference is a transcription, not a live feed.</b> ERCOT's site blocked the machine that built this, so the reference is read from phone screenshots of ERCOT's page, and a decision can only be verified for an interval that reference covers. The power-leg decisions are recommendations: no real energy was dispatched.</li>
           <li><b>One node set.</b> The tape covers three CAISO trading hubs. A site on another node gets HOLD, not a guess.</li>
           <li><b>One pinned miner per paid intent.</b> The BTC price and hashprice each come from one miner, chosen from a small probe. If it fails, the public value is used and labelled.</li>
           <li><b>No backtest, no customers.</b> There is no measured saving and no adoption to report; the figures with the sample fleet are example arithmetic.</li>

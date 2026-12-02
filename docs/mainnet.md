@@ -66,6 +66,7 @@ Mainnet node URL, asset, payee or Diamond, offered rails, price and multiplier, 
 - That a mainnet node exists, what it charges and which rails, assets and payees it uses.
 - That escrow deposit, call, billing verification and withdrawal behave on mainnet as they do on Sepolia (the billing record is expected after a 24-hour epoch).
 - Mainnet gas cost of funding.
+- The ERCOT power leg (docs/power-leg.md, testnet only, added 2 Dec 2026): the dry run does not cover its purchase, and whether the ERCOT miner exists on a mainnet node, its price and its rail are unknown.
 - Anything with real money. Nothing in this repository has signed or sent a mainnet payment, and the dry run cannot.
 
 ## Checklist before anyone flips it

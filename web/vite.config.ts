@@ -15,7 +15,7 @@ const NETWORK = {
   public_rpc_url: (active.public_rpc_url ?? null) as string | null, public_rpc_fallbacks: (active.public_rpc_fallbacks ?? []) as string[], telegraph_node: (active.telegraph_node ?? null) as string | null,
 };
 // Only the published market data is served; discovery dumps and probe files stay in the repo.
-const PUBLISHED = ["latest.json", "history.json", "status.json", "ledger.json", "ticker.json", "billing.json", "deposits.json", "frontier-check.json", "mainnet-dryrun.json", "market", "receipts"];
+const PUBLISHED = ["latest.json", "history.json", "status.json", "ledger.json", "ticker.json", "billing.json", "deposits.json", "frontier-check.json", "mainnet-dryrun.json", "market", "receipts", "decisions"];
 
 /** Serves ../data at /data in dev and copies the published subset into dist/data on build. */
 function publishData(): Plugin {

@@ -129,7 +129,7 @@ export function Landing() {
           {[
             ["Is this real money?", "No. Payments are Ethereum Sepolia test USDC at $0.01 per request. Nothing here touches mainnet."],
             ["Where do my site numbers go?", "Nowhere. Sites live in your browser's local storage and decisions are computed in the page. The published files hold market data only."],
-            ["Why not use Telegraph for the power price?", "In the tests recorded in the probe report, the one miner that answered was about $29/MWh away from CAISO for the same hour and node, so Hushrate uses CAISO directly and says so."],
+            ["Why not use Telegraph for the power price?", "For CAISO: in the tests recorded in the probe report, the one miner that answered was about $29/MWh away from CAISO for the same hour and node, so the hourly tape uses CAISO directly and says so. For ERCOT, the hand-started power leg does buy Telegraph's price and checks it against ERCOT's own published price."],
             ["What does real-time versus day-ahead change?", "Real-time prices move every five minutes and can differ a lot from the day-ahead price. Hushrate uses real-time when CAISO has it and labels which one decided."],
             ["Does it switch my machines?", "No. It tells you RUN, CURTAIL or HOLD with the numbers behind it. Acting on that is up to your own controls."],
           ].map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}

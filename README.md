@@ -2,8 +2,8 @@
 
 Run-or-curtail decisions for bitcoin mining sites, with a receipt for every purchase.
 
-> **Agent paused: automation is off while GitHub reviews the original repository. Last run: 2026-11-23 14:17 UTC.**
-> This repository is a read-only snapshot. Nothing runs on a schedule and nothing new is being bought. The tapes, receipts and billing proofs below are what was recorded up to that time. See [docs/status.md](docs/status.md).
+> **Agent paused: automation is off while GitHub reviews the original repository. Last scheduled run: 2026-11-23 14:17 UTC.**
+> This repository is a read-only snapshot. Nothing runs on a schedule. The only purchases since are the hand-started **power-leg** runs of 2 Dec 2026 (testnet, no real energy dispatched), described in [docs/power-leg.md](docs/power-leg.md). The tapes, receipts and billing proofs below are what was recorded. See [docs/status.md](docs/status.md).
 
 Hushrate buys real market data from the [Telegraph](https://anjoman.ai/docs/introduction) network over x402 (Ethereum Sepolia, test USDC, $0.01 per request): a hashprice reading and the BTC/USD price on each run (hourly while it was running). It checks each purchase against a public source, records a **market tape** for the hour, and lets each operator decide RUN, CURTAIL or HOLD for their own sites in the browser. Entry for Telegraph Hackathon Season II, Apps & Agents, Mission 12 (Mining and Power).
 
@@ -16,26 +16,29 @@ Hushrate buys real market data from the [Telegraph](https://anjoman.ai/docs/intr
 ```
 One agent run (paused in this snapshot)
   agent  ── mempool.space ──▶ latest block's hashprice, BTC/USD (public references)
-         ── Telegraph (x402) ▶ hashprice (miner 71083) and BTC/USD (miner 7320), $0.01 test USDC each
+         ── Telegraph (x402) ▶ hashprice (miner 4859) and BTC/USD (miner 5406), $0.01 test USDC each
          ── CAISO OASIS ─────▶ day-ahead and real-time LMP per node (public)
+         ── Telegraph (x402) ▶ power leg, by hand: ERCOT real-time price (miner 6022), checked against ERCOT's own page
          └─▶ data/market/<time>.json, latest.json, history.json, ledger.json, status.json
   web    ── reads data/*.json ─▶ decisions computed in the browser with @hushrate/core
-  mcp    ── reads data/*.json ─▶ hushrate_market, hushrate_decide, hushrate_receipts
+  mcp    ── reads data/*.json ─▶ hushrate_market, hushrate_decide, hushrate_receipts, hushrate_power_decision
 ```
 
 Rules the agent follows each run:
 
 1. Compute the public hashprice of the latest block (its reward including fees, at its own difficulty) and read BTC/USD from mempool.space. The 144-block mean is kept on the tape as context only.
-2. Buy the hashprice from Telegraph miner 71083 (fallback: 1900999013, tried only if the primary signed no payment). Accept it only if `hashprice_sats_per_ph_day`, `block_height` and `hashrate_eh_s` are `ok`, the returned height equals the requested tip, and the value is within **1%** of the public hashprice of **that same block**, recomputed by the agent. Otherwise use the public single-block value and label why on the tape. See Data acceptance below.
-3. Buy the BTC/USD price from Telegraph miner 7320 (`CRYPTO_PRICE_USD`, `symbol=BTC`). Accept it only if the call succeeded, `price_usd` is `ok`, and it is within **0.5%** of the live mempool.space price; otherwise use the public price and label why on the tape. The accepted price is the one decisions use, so the paid data really feeds the decision. If mempool.space is unreachable there is nothing to verify against, so nothing is bought.
+2. Buy the hashprice from Telegraph miner 4859 (fallback: 4992, tried only if the primary signed no payment). Accept it only if `hashprice_sats_per_ph_day`, `block_height` and `hashrate_eh_s` are `ok`, the returned height equals the requested tip, and the value is within **1%** of the public hashprice of **that same block**, recomputed by the agent. Otherwise use the public single-block value and label why on the tape. See Data acceptance below.
+3. Buy the BTC/USD price from Telegraph miner 5406 (`CRYPTO_PRICE_USD`, `symbol=BTC`). Accept it only if the call succeeded, `price_usd` is `ok`, and it is within **0.5%** of the live mempool.space price; otherwise use the public price and label why on the tape. The accepted price is the one decisions use, so the paid data really feeds the decision. If mempool.space is unreachable there is nothing to verify against, so nothing is bought.
 4. Fetch CAISO day-ahead and latest real-time (5-minute) prices for each configured node. Decisions use real-time when available, day-ahead otherwise, and the label says which.
 5. Write the tape. The tape contains **market data only**; sites and decisions never leave the user's browser.
+
+**Miner ids.** On 2 Dec 2026 the node began refusing the old catalogue ids and named the on-chain registration id of the same miner (by slug): hashprice 71083 became 4859, BTC price 7320 became 5406, the fallback 1900999013 became 4992. Receipts recorded before then carry the old ids; the rest of this document and the older reports keep the id the data was recorded under (71083, 7320).
 
 `@hushrate/core` (`packages/core`) holds the decision math, the 144-block hashprice and the tape types, and is used by the agent, the web app and the MCP server, with hand-computed tests.
 
 ## Pages
 
-Landing, Desk (live market, 24-hour dispatch tape, per-site decisions with breakeven bars), Sites (your own sites in local storage, validated, JSON import/export), What-if (sliders for price, hashprice and efficiency), Receipts (ledger of paid requests with Sepolia explorer links, and data cost against loss avoided), Proof (re-verify in your browser: recompute 144 blocks, apply the acceptance rule, check the payment on Sepolia through a public RPC), Docs, Settings.
+Landing, Desk (the last recorded market, 24-hour dispatch tape, per-site decisions with breakeven bars, and the power leg), Sites (your own sites in local storage, validated, JSON import/export), What-if (sliders for price, hashprice and efficiency), Receipts (ledger of paid requests with Sepolia explorer links, and data cost against loss avoided), Proof (re-verify in your browser: recompute 144 blocks, apply the acceptance rule, check the payment on Sepolia through a public RPC), Docs, Settings.
 
 The default fleet is a **sample fleet of demo assumptions**, labelled as such in the app. There are no customers and no adoption numbers anywhere.
 
@@ -52,8 +55,19 @@ The default fleet is a **sample fleet of demo assumptions**, labelled as such in
 | Per extra site | $0.00 (one tape serves every site) |
 | Escrow deposit | 8.00 USDC, once (2026-11-18), covers about 16 days at $0.48/day; topped up with `scripts/fund-escrow.ts` (at most 8 USDC per run) |
 | Rail | escrow first, then exact (settlement), then labelled public values; same $0.01 per call on each |
+| Power leg (by hand, see below) | a third call: $0.03 per decision with all three receipts bought, $0.01 for another interval in the same UTC hour |
 
 The agent never retries after a payment settled, buys each intent at most once per UTC hour (a per-intent same-hour guard: a run that already paid for hashprice buys only the missing BTC price, and an hour that paid for both is a no-op), skips an identical request it already paid for, and buys nothing (recording labelled public values) when the escrow, or the wallet balance of the asked-for asset, cannot cover the run. A balance below 0.20 that can still pay only adds a note. A request that settles and then fails upstream is credited back to escrow by the node and shows in the ledger as billed $0.
+
+## Power leg (ERCOT)
+
+A third paid call: the real-time power price at an ERCOT settlement point, bought from Telegraph (`GRID_POWER_PRICE_GENERAL`, miner 6022 "Pecos ERCOT Power Prices", $0.01) over the same escrow rail, wallet and signing. Checked against ERCOT's own published price for the same point and interval (exact at two decimals, tolerance 0.005 $/MWh), then turned into a **RUN / CURTAIL / HOLD** with a breakeven: `hashprice ($/PH/day) / (0.024 x fleet efficiency J/TH)`. Fleet efficiency is an input; the default of **25 J/TH is an assumed placeholder, not a real site**.
+
+- **Testnet, started by hand** (`npm run power`). The agent stays paused; nothing is scheduled. **No real energy was dispatched**: a decision is a recommendation.
+- **Three receipts per decision** (hashprice, BTC price, power price), each with its billing-proof URL, in one decision trace under `data/decisions/`, shown on the Desk and Receipts pages and returned by the MCP tool `hushrate_power_decision`.
+- **Cost:** $0.03 per decision when all three are bought, $0.01 for another interval in the same UTC hour (hashprice and BTC are shared). **Time:** the node answered the ERCOT calls in a median 0.93 s; the whole command took a median 18.7 s over three runs (0.9 s to 89 s). **Limits:** 3 cents per payment, 3 paid calls per run, one hashprice and one BTC purchase per UTC hour, one power purchase per interval, the configured wallet and the pinned contract only.
+- **Runs on 2 Dec 2026:** three RUN decisions (HB_WEST twice, LZ_WEST), each equal to ERCOT's published value, and four failure cases run for real: a negative price, a stale price (HOLD), a mismatch against ERCOT (rejected, ERCOT's value used) and a budget-cap breach (HOLD, nothing paid). Total spent on this leg: $0.06.
+- **Reference caveat.** ERCOT's site blocks the build machine, so the reference is a transcription of phone screenshots (taken 06:37 Lagos on 2 Dec), not a live fetch. The page's clock is Central standard time, established with two paid probes. The mismatch case reproduces my own time-zone mistake on purpose, so it is not a provider fault. Details, results and limits: [docs/power-leg.md](docs/power-leg.md).
 
 ## Frontier check
 
@@ -70,7 +84,7 @@ Measured on every recorded Telegraph hashprice purchase (miner 71083), from `dat
 
 - **What the diagnosis found.** The miner computes the hashprice of one block, the latest, and matches the public value of that block exactly (median difference 0.00% over 38 purchases). The old rule compared it with a 144-block mean. After the difficulty adjustment at block 975744 (-9.13%) that mean mixed two difficulty regimes and sat about 9% low for a day, so three accurate purchases were rejected; the other six rejections were single-block fee noise of 1.05% to 1.78%. Nothing was wrong with the miner's data.
 - **The fix.** From 2026-11-14 the value is checked against the public hashprice of the same block, with the same required fields, the same stale-height check and the **same 1% limit**. The right-hand column is that rule applied to the recorded data (a replay, not a new live measurement). No separate live rate under the new rule is reported here.
-- **The fallback.** If the Telegraph value is unavailable or fails the check, the agent uses the public single-block value of the latest block, the same definition, and the tape says why. A second miner (1900999013) is tried only if the first signed no payment, so hashprice is never bought twice in an hour.
+- **The fallback.** If the Telegraph value is unavailable or fails the check, the agent uses the public single-block value of the latest block, the same definition, and the tape says why. A second miner (4992, formerly 1900999013) is tried only if the first signed no payment, so hashprice is never bought twice in an hour.
 - **Old tapes** keep the rule they were recorded under, and the Proof page re-applies that rule to them.
 - **A separate finding.** Two hourly runs on 2026-11-13 at 16:17 and 16:20 UTC both bought data for the same hour (four payments, $0.04); the cause and fix are in the diagnosis section of the drift document.
 
@@ -131,9 +145,9 @@ The Settings page shows the state, the last successful run (a degraded run count
 - **Sample fleet.** Default sites are demo assumptions. Decisions are only as good as your load, efficiency and power adder.
 - **Day-ahead versus real-time.** Real-time moves every five minutes. Hushrate uses the latest published interval, not a forecast.
 - **Hashprice is one block.** The value used (Telegraph's, or the public fallback) is the hashprice of the latest block, so it includes that block's fees and moves with them (within 1.78% of the 144-block mean in the recorded data when no difficulty adjustment was in the window). The tape keeps the 144-block mean beside it for context.
-- **One pinned miner per paid intent.** Hashprice (71083) and BTC price (7320) each come from one miner, chosen from a small probe ([docs/probe-report.md](docs/probe-report.md), round 4). If it fails the public value is used and labelled.
+- **One pinned miner per paid intent.** Hashprice (4859, formerly 71083) and BTC price (5406, formerly 7320) each come from one miner, chosen from a small probe ([docs/probe-report.md](docs/probe-report.md), round 4). If it fails the public value is used and labelled.
 - **Old tapes** recorded before the BTC purchase have no `btc` block: they carry the public mempool.space price, and the app labels them that way.
-- **Telegraph power price is not used.** `GRID_POWER_PRICE_GENERAL` was tested in params and query mode: miner 302 returned about 42.7 for SP15 while CAISO showed 13.27, and the CAISO-specific miners refuse the standard params. CAISO OASIS supplies power prices. Details and raw outputs are in [docs/probe-report.md](docs/probe-report.md).
+- **Telegraph power price and CAISO.** `GRID_POWER_PRICE_GENERAL` was tested for CAISO in params and query mode: miner 302 returned about 42.7 for SP15 while CAISO showed 13.27, and the CAISO-specific miners refuse the standard params, so the hourly tape's CAISO power prices come from CAISO OASIS ([docs/probe-report.md](docs/probe-report.md)). The ERCOT power leg is different: it does use Telegraph's price (miner 6022), checked against ERCOT ([docs/power-leg.md](docs/power-leg.md)).
 - **Telemetry and SLA intents are not used.** They need a facility or service identifier the product does not have. See the probe report.
 - **Three nodes.** The tape covers `TH_SP15_GEN-APND`, `TH_NP15_GEN-APND`, `TH_ZP26_GEN-APND`. Other nodes decide HOLD.
 - **It reports, it does not switch hardware**, and it ignores ramp, restart and contract costs. Not financial advice.
@@ -210,7 +224,7 @@ Add to your MCP client (for example `claude_desktop_config.json`) with the real 
 }
 ```
 
-Tools: `hushrate_market` (latest tape), `hushrate_decide` (site parameters in, decision and breakeven out), `hushrate_receipts` (ledger of paid requests). Set `HUSHRATE_DATA_URL` to read a different copy of `data/`.
+Tools: `hushrate_market` (latest tape), `hushrate_decide` (site parameters in, decision and breakeven out), `hushrate_receipts` (ledger of paid requests), `hushrate_power_decision` (a recorded power-leg decision with its three receipts, billing-proof URLs and cost; an efficiency can be passed to recompute the breakeven on the recorded prices). The server holds no key and pays nothing: the 3-cents and 3-calls caps apply to the run that recorded the decision. Set `HUSHRATE_DATA_URL` to read a different copy of `data/`.
 
 ## Repository layout
 
@@ -225,4 +239,6 @@ Tools: `hushrate_market` (latest tape), `hushrate_decide` (site parameters in, d
 - `docs/hashprice-drift.md` why 71083 was rejected so often, how it was diagnosed, and what changed (regenerate with `npx tsx scripts/hashprice-drift.mts`)
 - `docs/mainnet.md` the path to mainnet and its checklist
 - `docs/status.md` why this repository is a snapshot and the agent is paused
+- `docs/power-leg.md` the ERCOT power leg: intent, miner, reference check, time zone, decision, runs, failure cases, cost
+- `data/decisions/` one decision trace per power-leg run, and `data/evidence/` the raw intent list, miner list, ERCOT reference and its screenshots
 - `docs/running-the-agent.md` how runs were scheduled before, and how to turn them back on

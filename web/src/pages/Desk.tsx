@@ -7,6 +7,7 @@ import { ago, hourLabel, num, usd } from "../lib/format";
 import { useStore } from "../lib/store";
 import { PaidDataBanner } from "../components/PaidDataBanner";
 import { PausedBanner } from "../components/PausedBanner";
+import { PowerLeg } from "../components/PowerLeg";
 
 export function Desk() {
   const latest = useLatest();
@@ -18,7 +19,7 @@ export function Desk() {
   return (
     <>
       <PageHead kicker="Desk" title="One recorded hour, every site.">
-        The market from the last recorded tape, the 24 hours up to it for the site you pick, and one decision card per site.
+        The market from the last recorded tape, the 24 hours up to it for the site you pick, and one decision card per site. Below them, the power leg: a run-or-curtail call from ERCOT prices, with its receipts.
       </PageHead>
 
       <PausedBanner />
@@ -83,6 +84,10 @@ export function Desk() {
           </div>
         </>
       )}
+
+      <h2 id="power-leg">Power leg: ERCOT</h2>
+      <p className="muted">One decision per hand-started run: the breakeven from the bought hashprice and BTC price, the ERCOT power price bought from Telegraph and checked against ERCOT's own published price, and a RUN, CURTAIL or HOLD with the reason. Testnet USDC only. It is a recommendation: no real energy was dispatched.</p>
+      <PowerLeg />
     </>
   );
 }
