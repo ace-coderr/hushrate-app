@@ -1,0 +1,25 @@
+{
+  "name": "hushrate-crosscheck",
+  "version": "0.1.0",
+  "description": "MCP tool that buys one Telegraph answer through escrow, checks it against a named truth source, and returns a verdict with a receipt and billing proof. Testnet only.",
+  "license": "MIT",
+  "bin": { "hushrate-crosscheck": "dist/index.js" },
+  "files": ["dist/index.js", "README.md", ".env.example"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=node --format=cjs --target=node20 --outfile=dist/index.js --banner:js=\"#!/usr/bin/env node\"",
+    "prepack": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test src/*.test.ts"
+  },
+  "devDependencies": {
+    "@hushrate/core": "*",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@types/node": "^26.6.6",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "viem": "^2.57.19",
+    "zod": "^4.6.7"
+  }
+}

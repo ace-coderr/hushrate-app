@@ -17,7 +17,7 @@
     "billing": "npm run billing -w agent",
     "power": "npm run power -w agent --",
     "dryrun": "npm run dryrun -w agent --",
-    "test": "npm test -w packages/core && npm test -w packages/mcp && npm test -w agent && npm test -w web",
-    "typecheck": "npm run typecheck -w packages/core && npm run typecheck -w packages/mcp && npm run typecheck -w agent"
+    "test": "npm test -w packages/core && npm test -w packages/mcp && npm test -w packages/crosscheck && npm test -w agent && npm test -w web",
+    "typecheck": "npm run typecheck -w packages/core && npm run typecheck -w packages/mcp && npm run typecheck -w packages/crosscheck && npm run typecheck -w agent"
   }
 }
