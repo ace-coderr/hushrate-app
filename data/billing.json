@@ -2182,16 +2182,72 @@
   {
     "receipt_hash": "0xf2e810953bcdf1ad2162f676f13b54ec1a4d37e71e61cefefd6b0ef5858053c7",
     "epoch_id": 44,
-    "checked_at": "2026-11-23T14:18:13.490Z",
+    "checked_at": "2026-12-02T05:54:05.967Z",
+    "http_status": 200,
+    "billing_verified": true,
+    "status": "verified",
+    "note": "the node's delivery record for this epoch names this wallet as the payer",
+    "deliveries_root": "0xe37d5c185be5bc2bd466277af1c34a0bc63c944a66e296abd4bdb892304efe53"
+  },
+  {
+    "receipt_hash": "0xb901f41d7e758e4d9806f05db3a77a113ec95190a6e1106549ca16591366d2ff",
+    "epoch_id": 44,
+    "checked_at": "2026-12-02T05:54:06.491Z",
+    "http_status": 200,
+    "billing_verified": true,
+    "status": "verified",
+    "note": "the node's delivery record for this epoch names this wallet as the payer",
+    "deliveries_root": "0xe37d5c185be5bc2bd466277af1c34a0bc63c944a66e296abd4bdb892304efe53"
+  },
+  {
+    "receipt_hash": "0xd0b55125ebb85ac1941520ae66c58277ee7f20e08cd2525084ae1bbeb6496ba1",
+    "epoch_id": 99,
+    "checked_at": "2026-12-02T06:12:13.956Z",
     "http_status": 404,
     "billing_verified": null,
     "status": "pending",
     "note": "the epoch's block is not recorded yet (the node answers 404 until it is, up to about an hour on the testnet)"
   },
   {
-    "receipt_hash": "0xb901f41d7e758e4d9806f05db3a77a113ec95190a6e1106549ca16591366d2ff",
-    "epoch_id": 44,
-    "checked_at": "2026-11-23T14:18:13.679Z",
+    "receipt_hash": "0xb3ed08ce38bbcd7fd2040a8f207d4708c0e59d08721e4e1d4727a00bebd46c69",
+    "epoch_id": 99,
+    "checked_at": "2026-12-02T06:12:15.832Z",
+    "http_status": 404,
+    "billing_verified": null,
+    "status": "pending",
+    "note": "the epoch's block is not recorded yet (the node answers 404 until it is, up to about an hour on the testnet)"
+  },
+  {
+    "receipt_hash": "0x02415b51d8be89c42dab9b97d913521a782fddc7392f7992ccafea978ef28b65",
+    "epoch_id": 99,
+    "checked_at": "2026-12-02T06:12:16.340Z",
+    "http_status": 404,
+    "billing_verified": null,
+    "status": "pending",
+    "note": "the epoch's block is not recorded yet (the node answers 404 until it is, up to about an hour on the testnet)"
+  },
+  {
+    "receipt_hash": "0x17b37a1766e40e65ed1d131b22cc642f81cc66c5baff3db568421a144e0c87c8",
+    "epoch_id": 99,
+    "checked_at": "2026-12-02T06:12:16.892Z",
+    "http_status": 404,
+    "billing_verified": null,
+    "status": "pending",
+    "note": "the epoch's block is not recorded yet (the node answers 404 until it is, up to about an hour on the testnet)"
+  },
+  {
+    "receipt_hash": "0x496c1aefea2655556c45cbd8ac39f4705a61f185640c47de0d8acbb077578b8a",
+    "epoch_id": 99,
+    "checked_at": "2026-12-02T06:12:17.510Z",
+    "http_status": 404,
+    "billing_verified": null,
+    "status": "pending",
+    "note": "the epoch's block is not recorded yet (the node answers 404 until it is, up to about an hour on the testnet)"
+  },
+  {
+    "receipt_hash": "0xe00a99c531566d4441fcbd669ba54af9d7b57ae266be320d9e7e379d809e770c",
+    "epoch_id": 99,
+    "checked_at": "2026-12-02T06:12:18.172Z",
     "http_status": 404,
     "billing_verified": null,
     "status": "pending",

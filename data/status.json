@@ -4,7 +4,12 @@
   "agent_paused": {
     "message": "Agent paused: automation is off while GitHub reviews the original repository.",
     "last_run": "2026-11-23T14:17:24.504Z",
-    "automation": "off"
+    "automation": "off",
+    "manual_runs": {
+      "note": "Since then only hand-started power-leg runs (7 on 2 Dec 2026: 3 runs and 4 failure cases).",
+      "count": 7,
+      "last_at": "2026-12-02T05:59:39.434Z"
+    }
   },
   "updated_at": "2026-11-23T14:18:11.182Z",
   "last_success_at": "2026-11-23T14:18:11.182Z",
@@ -46,5 +51,20 @@
   "paid_calls_last_run": 2,
   "cost_usd_last_run": 0.02,
   "hashprice_source": "telegraph",
-  "btc_source": "public"
+  "btc_source": "public",
+  "power_leg": {
+    "network": "Ethereum Sepolia (testnet), test USDC, Telegraph escrow rail",
+    "mode": "manual: started by hand with npm run power; the agent stays paused, no schedule, no workflow",
+    "cost_per_decision_usd": {
+      "all_three_bought": 0.03,
+      "shared_receipts_reused": 0.01
+    },
+    "latency_p50_ms": {
+      "decision_command": 18738,
+      "power_call_node": 933
+    },
+    "limits": "3 cents per payment, at most 3 paid calls per run, hashprice and BTC price bought at most once per UTC hour, a power price at most once per interval; only the configured wallet and the pinned escrow contract",
+    "dispatched": "No real energy was dispatched. A decision is a recommendation; nothing was curtailed or started.",
+    "runs": 7
+  }
 }

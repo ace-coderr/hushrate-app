@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "kind": "power_decision",
+  "id": "2026-12-02T05-55-55Z",
+  "created_at": "2026-12-02T05:55:55.754Z",
+  "case": "run-1-live",
+  "disclaimer": "Testnet. Manually triggered; the agent is paused. A recommendation only: no real energy was dispatched and nothing was curtailed or started.",
+  "decision": {
+    "action": "RUN",
+    "reason": "Telegraph 21.71 equals ERCOT's published 21.71 (limit 0.005). Breakeven 43.41 $/MWh is above the power price 21.71"
+  },
+  "site": {
+    "efficiency_j_per_th": 25,
+    "efficiency_label": "assumed default 25 J/TH; a placeholder, not a real site",
+    "note": "Not a real site. Efficiency is an input; change it and the breakeven changes."
+  },
+  "interval": {
+    "settlement_point": "HB_WEST",
+    "start_utc": "2026-12-02T05:15:00Z",
+    "end_utc": "2026-12-02T05:30:00Z",
+    "market": "real-time (15-minute settlement point price)",
+    "ercot_operating_day": "2026-12-01",
+    "ercot_interval_ending": "2330",
+    "page_zone_used": "America/Chicago",
+    "mode": "live (freshness check applied)",
+    "age_minutes": 25.9,
+    "max_age_minutes": 60,
+    "stale": false
+  },
+  "inputs": {
+    "hashprice_sats_per_ph_day": 43522.383945,
+    "hashprice_source": "telegraph",
+    "hashprice_label": "Telegraph miner 4859: equals the public single-block value at block 978436 within 1% (0.000% apart)",
+    "btc_usd": 59842.7,
+    "btc_source": "telegraph",
+    "hashprice_usd_per_ph_day": 26.044969657054516,
+    "tape_interval": "2026-12-02T05:00:00Z",
+    "formula": "breakeven $/MWh = hashprice ($/PH/day) / (0.024 x efficiency J/TH)"
+  },
+  "power": {
+    "source": "Telegraph miner 6022 (Pecos ERCOT Power Prices)",
+    "intent": "GRID_POWER_PRICE_GENERAL",
+    "price_paid_usd_per_mwh": 21.71,
+    "used_usd_per_mwh": 21.71,
+    "used_source": "telegraph"
+  },
+  "reference": {
+    "source": "ERCOT public page, transcribed from a phone screenshot at 06:37 Lagos on 2 Dec",
+    "page_last_updated": "Dec 01, 2026 23:32",
+    "captured_at": "2026-12-02T05:37:00Z",
+    "value_usd_per_mwh": 21.71,
+    "operating_day": "2026-12-01",
+    "interval_ending": "2330",
+    "comparator": "exact match at the page's two-decimal precision",
+    "tolerance_usd_per_mwh": 0.005,
+    "deviation_abs_usd_per_mwh": 0,
+    "deviation_rel": 0,
+    "verdict": "match"
+  },
+  "breakeven_usd_per_mwh": 43.408282761757526,
+  "headroom_usd_per_mwh": 21.698283,
+  "receipts": [
+    {
+      "role": "hashprice",
+      "intent": "MINING_HASHPRICE_VERIFY_GENERAL",
+      "miner_id": "4859",
+      "miner_name": "Bitcoin Block Hashprice",
+      "receipt_hash": "0x02415b51d8be89c42dab9b97d913521a782fddc7392f7992ccafea978ef28b65",
+      "epoch_id": 99,
+      "signal_hash": "0xae67b802dc38492128a1a3ad5133105936a82a282639129bd4fde203ba944435",
+      "price_paid_usd": 0.01,
+      "receipt_file": "2026-12-02T05-56-38-375Z-hashprice-978436.json",
+      "billing_proof_url": "https://devnode.telegraphprotocol.com/v1/blocks/99/deliveries/0x02415b51d8be89c42dab9b97d913521a782fddc7392f7992ccafea978ef28b65",
+      "reused": false,
+      "accepted": true
+    },
+    {
+      "role": "btc",
+      "intent": "CRYPTO_PRICE_USD",
+      "miner_id": "5406",
+      "miner_name": "FinWire Crypto Price",
+      "receipt_hash": "0x17b37a1766e40e65ed1d131b22cc642f81cc66c5baff3db568421a144e0c87c8",
+      "epoch_id": 99,
+      "signal_hash": "0x69a4e0d22e11018cf678f1fdd7965d0962771ca8c884aae8654e709ef674dc31",
+      "price_paid_usd": 0.01,
+      "receipt_file": "2026-12-02T05-56-43-954Z-btc-2026-12-02T05-00-00Z.json",
+      "billing_proof_url": "https://devnode.telegraphprotocol.com/v1/blocks/99/deliveries/0x17b37a1766e40e65ed1d131b22cc642f81cc66c5baff3db568421a144e0c87c8",
+      "reused": false,
+      "accepted": true
+    },
+    {
+      "role": "power",
+      "intent": "GRID_POWER_PRICE_GENERAL",
+      "miner_id": "6022",
+      "miner_name": "Pecos ERCOT Power Prices",
+      "receipt_hash": "0xb3ed08ce38bbcd7fd2040a8f207d4708c0e59d08721e4e1d4727a00bebd46c69",
+      "epoch_id": 99,
+      "signal_hash": "0x9ef60b9c62550b7748ff0fc1421b5464fbf464da1c49762aa4f5a0f0d59e2258",
+      "price_paid_usd": 0.01,
+      "receipt_file": "2026-12-02T05-47-46-780Z-powerprobe-HB_WEST-2026-12-02T05-15-00Z.json",
+      "billing_proof_url": "https://devnode.telegraphprotocol.com/v1/blocks/99/deliveries/0xb3ed08ce38bbcd7fd2040a8f207d4708c0e59d08721e4e1d4727a00bebd46c69",
+      "reused": true,
+      "accepted": null
+    }
+  ],
+  "cost": {
+    "spent_this_run_usd": 0.02,
+    "decision_cost_usd": 0.03,
+    "note": "decision_cost counts every receipt the decision rests on; spent_this_run counts only what this run paid for, the rest was bought earlier and reused"
+  },
+  "latency_ms": {
+    "total": 89077,
+    "power_leg": 0
+  },
+  "payment": {
+    "network": "eip155:11155111",
+    "escrow_token": "0xcc194e1a843B658526D0D5C431f670028582Ae17",
+    "escrow_diamond_pinned": "0x72a70e949362670Bf8bceAd24eFC5b8f950aa08b",
+    "rail": "escrow",
+    "pay_to_from_402": "0x72a70e949362670bf8bcead24efc5b8f950aa08b",
+    "price_uusdc_from_402": "10000",
+    "resource": "/v1/ask/6022"
+  },
+  "guards": {
+    "max_amount_per_payment_units": 30000,
+    "max_paid_calls_per_run": 3,
+    "wallet": "0x3F857679462C80CC4Ffe99635aA3bd6e44FC913e",
+    "cap_used_units": 30000,
+    "same_hour_cache": {
+      "hashprice_already_bought": false,
+      "btc_already_bought": false,
+      "power_interval_already_bought": true
+    }
+  },
+  "notes": []
+}
