@@ -21,6 +21,7 @@ export function Docs() {
         <button type="button" onClick={() => { document.getElementById("commercial")?.scrollIntoView(); }}>Commercial case</button>
         <button type="button" onClick={() => { document.getElementById("acceptance")?.scrollIntoView(); }}>Data acceptance</button>
         <button type="button" onClick={() => { document.getElementById("power")?.scrollIntoView(); }}>Power leg</button>
+        <button type="button" onClick={() => { document.getElementById("crosscheck")?.scrollIntoView(); }}>Crosscheck tool</button>
         <button type="button" onClick={() => { document.getElementById("read")?.scrollIntoView(); }}>Read the desk</button>
         <button type="button" onClick={() => { document.getElementById("site")?.scrollIntoView(); }}>Add your site</button>
         <button type="button" onClick={() => { document.getElementById("verify")?.scrollIntoView(); }}>Verify a receipt</button>
@@ -132,6 +133,11 @@ export function Docs() {
           <li><b>Runs on 2 Dec 2026.</b> Three RUN decisions, each equal to ERCOT's value, and four failure cases run for real: a negative price, a stale price, a mismatch against ERCOT (this one reproduces a time-zone mistake of mine on purpose, so it is not a provider fault) and a budget-cap breach. Full results, limits and the evidence are in <code>docs/power-leg.md</code>.</li>
           <li><b>MCP.</b> The tool <code>hushrate_power_decision</code> returns a recorded decision with its receipts and billing-proof URLs. The MCP server holds no key and pays nothing.</li>
         </ul>
+
+        <h2 id="crosscheck">Crosscheck: an installable MCP tool</h2>
+        <p><b>hushrate-crosscheck</b> is a small MCP server that buys one Telegraph answer through the escrow rail, compares it with a truth source you name, and returns a verdict (<code>accepted</code>, <code>rejected</code> with the reference value to use instead, or <code>held</code> when anything is unclear) with a receipt hash, epoch and billing-proof link. Testnet only. It also has spend caps (3 cents per call, a per-session cap), a same-hour cache so one fact is not paid for twice, and a wallet check. With <code>dryRun</code> it only reads the free price quote, so you can try it with no funds.</p>
+        <pre>npx -y https://ace-coderr.github.io/hushrate-app/hushrate-crosscheck-0.1.0.tgz</pre>
+        <p>Builtin references are the BTC price (mempool.space, 0.5%) and the same-block hashprice (1%); anything else is passed in with its source and time. Read the <a href="https://github.com/ace-coderr/hushrate-app/blob/main/docs/try-crosscheck.md" target="_blank" rel="noopener noreferrer">5-minute guide</a> or the <a href="https://github.com/ace-coderr/hushrate-app/blob/main/packages/crosscheck/README.md" target="_blank" rel="noopener noreferrer">package README</a> for the client config, the limits and how to fund a test wallet.</p>
 
         <h2 id="read">How to read the desk</h2>
         <ul>

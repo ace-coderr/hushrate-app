@@ -226,11 +226,20 @@ Add to your MCP client (for example `claude_desktop_config.json`) with the real 
 
 Tools: `hushrate_market` (latest tape), `hushrate_decide` (site parameters in, decision and breakeven out), `hushrate_receipts` (ledger of paid requests), `hushrate_power_decision` (a recorded power-leg decision with its three receipts, billing-proof URLs and cost; an efficiency can be passed to recompute the breakeven on the recorded prices). The server holds no key and pays nothing: the 3-cents and 3-calls caps apply to the run that recorded the decision. Set `HUSHRATE_DATA_URL` to read a different copy of `data/`.
 
+## Crosscheck (installable MCP tool)
+
+```
+npx -y https://ace-coderr.github.io/hushrate-app/hushrate-crosscheck-0.1.0.tgz
+```
+
+Buys one Telegraph answer through the escrow rail, compares it with a truth source you name (builtin: the mempool.space BTC price at 0.5%, the same-block hashprice at 1%; anything else as a labelled value or URL), and returns accepted, rejected or held with the receipt hash, epoch and billing-proof link. Caps, a same-hour cache and a wallet check are on by default; `dryRun` needs no funds. Testnet only. See [packages/crosscheck/README.md](packages/crosscheck/README.md) and [docs/try-crosscheck.md](docs/try-crosscheck.md).
+
 ## Repository layout
 
 - `agent/` Node + TypeScript: agent, CAISO client, x402 client with spend guards, ledger, probe, retest, mint
 - `packages/core/` shared decision math, hashprice, tape types
 - `packages/mcp/` MCP server
+- `packages/crosscheck/` **hushrate-crosscheck**: an installable MCP tool that buys one Telegraph answer through escrow, checks it against a named truth source and returns a verdict with a receipt and billing proof (testnet; see its README and docs/try-crosscheck.md)
 - `web/` React + Vite app
 - `config/agent.json` nodes, pinned miners, tolerances
 - `config/networks.json` network settings (Sepolia active, mainnet disabled)
